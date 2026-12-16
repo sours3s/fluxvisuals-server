@@ -19,9 +19,8 @@ var postgresUrl = builder.Configuration["DATABASE_URL"] ?? builder.Configuration
 if (!string.IsNullOrWhiteSpace(postgresUrl))
 {
     var pg = ParsePostgresUrl(postgresUrl);
-    var pgSslMode = builder.Configuration["PGSSLMODE"] ?? "Prefer";
     builder.Services.AddDbContext<AuthDbContext>(opt =>
-        opt.UseNpgsql($"Host={pg.host};Port={pg.port};Database={pg.database};Username={pg.user};Password={pg.password};SSL Mode={pgSslMode};Trust Server Certificate=true"));
+        opt.UseNpgsql($"Host={pg.host};Port={pg.port};Database={pg.database};Username={pg.user};Password={pg.password};SSL Mode=Require;Trust Server Certificate=true"));
 }
 else
 {
@@ -29,10 +28,12 @@ else
         opt.UseSqlite("Data Source=auth.db"));
 }
 
+var jwtSecret = ResolveJwtSecret(builder.Configuration);
+
 builder.Services.Configure<JwtSettings>(opt =>
 {
     var cfg = builder.Configuration.GetSection("Jwt");
-    opt.Secret = cfg["Secret"] ?? GenerateRandomSecret();
+    opt.Secret = jwtSecret;
     opt.Issuer = cfg["Issuer"] ?? "FluxVisualsAuth";
     opt.Audience = cfg["Audience"] ?? "FluxVisualsLoader";
     opt.ExpiryHours = int.TryParse(cfg["ExpiryHours"], out var h) ? h : 24;
@@ -40,9 +41,6 @@ builder.Services.Configure<JwtSettings>(opt =>
 
 builder.Services.AddSingleton<JwtService>();
 builder.Services.AddHttpClient();
-
-// Ссылки на мод и лоадер подтягиваются из релизов автоматически — задавать их вручную не нужно.
-builder.Services.AddHostedService<ReleaseSyncService>();
 
 // Catal: ключ ИИ только в env FLUXVISUALS_AI_KEY / Ai__ApiKey на сервере, никогда не в WebView.
 builder.Services.Configure<AiProviderOptions>(opt =>
@@ -75,7 +73,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(opt =>
     {
         var jwtSettings = builder.Configuration.GetSection("Jwt");
-        var secret = jwtSettings["Secret"] ?? GenerateRandomSecret();
+        var secret = jwtSecret;
         opt.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
@@ -362,6 +360,30 @@ app.MapGet("/admin/{**path}", async (HttpContext ctx) =>
 app.MapFallbackToFile("index.html");
 
 app.Run();
+
+static string ResolveJwtSecret(IConfiguration configuration)
+{
+    var secret = configuration["Jwt:Secret"]
+        ?? Environment.GetEnvironmentVariable("JWT_SECRET")
+        ?? Environment.GetEnvironmentVariable("Jwt__Secret")
+        ?? Environment.GetEnvironmentVariable("JWT__SECRET")
+        ?? "";
+
+    if (!string.IsNullOrWhiteSpace(secret))
+        return secret.Trim();
+
+    // Если LaunchTickets:PrivateKey уже задан на сервере, используем его стабильный SHA-256
+    // как секрет JWT. Это не раскрывает приватный ключ и не меняется при redeploy.
+    var launchPrivateKey = configuration["LaunchTickets:PrivateKey"]
+        ?? Environment.GetEnvironmentVariable("LaunchTickets__PrivateKey")
+        ?? "";
+    if (!string.IsNullOrWhiteSpace(launchPrivateKey))
+    {
+        return Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(launchPrivateKey.Trim())));
+    }
+
+    return GenerateRandomSecret();
+}
 
 static string GenerateRandomSecret()
 {
