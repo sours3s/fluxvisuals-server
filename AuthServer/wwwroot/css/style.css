@@ -600,6 +600,11 @@ img { max-width: 100%; }
 .top-right span { font-size: 13px; color: var(--muted); }
 .view { padding: 36px; max-width: 1080px; }
 .view[hidden] { display: none; }
+.view.view-enter { animation: accountViewEnter 300ms cubic-bezier(.16,.84,.24,1) both; }
+@keyframes accountViewEnter {
+  from { opacity: 0; transform: translateY(10px) scale(.992); filter: blur(5px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
 .view-head { margin-bottom: 28px; }
 .view-head h1 { font-size: 28px; letter-spacing: -.035em; }
 .view-head p { color: var(--muted); font-size: 14px; margin-top: 5px; }

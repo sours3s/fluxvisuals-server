@@ -53,6 +53,14 @@ button { cursor: pointer; }
   width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center;
   background: linear-gradient(140deg, #8d7cff, #5e50d8); color: #fff; font-size: 14px;
 }
+.logo .admin-eye-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  object-fit: contain;
+  background: transparent;
+  box-shadow: none;
+}
 .logo small { display: block; color: var(--ac-light); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }
 .nav { list-style: none; margin-top: 36px; display: grid; gap: 4px; }
 .nav a {
@@ -82,6 +90,11 @@ button { cursor: pointer; }
 .user-badge { padding: 5px 10px; border-radius: 999px; background: var(--ac-soft); border: 1px solid var(--ac-line); color: var(--ac-light); font-size: 11.5px; }
 .content { padding: 30px 32px 60px; max-width: 1500px; }
 .tab-content[style*="display: none"], .tab-content[hidden] { display: none !important; }
+.tab-content.tab-enter { animation: adminTabEnter 280ms cubic-bezier(.16,.84,.24,1) both; }
+@keyframes adminTabEnter {
+  from { opacity: 0; transform: translateY(9px) scale(.992); filter: blur(5px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
 
 .btn {
   padding: 9px 15px; border-radius: 9px; border: 1px solid transparent;

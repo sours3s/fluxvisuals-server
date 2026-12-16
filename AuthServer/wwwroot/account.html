@@ -197,11 +197,37 @@
 
   document.querySelectorAll('.side-link[data-view]').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.side-link[data-view]').forEach(x => x.classList.remove('active'));
-      btn.classList.add('active');
-      document.querySelectorAll('.view').forEach(v => { v.hidden = v.id !== 'view-' + btn.dataset.view; });
-      document.getElementById('crumbCurrent').textContent = viewTitles[btn.dataset.view];
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const target = document.getElementById('view-' + btn.dataset.view);
+      if (!target || (!target.hidden && btn.classList.contains('active'))) return;
+
+      const current = document.querySelector('.view:not([hidden])');
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const switchTab = () => {
+        document.querySelectorAll('.side-link[data-view]').forEach(x => x.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.view').forEach(v => {
+          v.hidden = v.id !== 'view-' + btn.dataset.view;
+          v.classList.remove('view-enter');
+        });
+        target.hidden = false;
+        target.classList.add('view-enter');
+        if (!reduced) target.animate([
+          { opacity: 0, transform: 'translateY(10px) scale(.992)', filter: 'blur(5px)' },
+          { opacity: 1, transform: 'none', filter: 'blur(0)' }
+        ], { duration: 300, easing: 'cubic-bezier(.16,.84,.24,1)' });
+        document.getElementById('crumbCurrent').textContent = viewTitles[btn.dataset.view];
+        window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+      };
+
+      if (reduced || !current) {
+        switchTab();
+      } else {
+        current.animate([
+          { opacity: 1, transform: 'translateY(0) scale(1)', filter: 'blur(0)' },
+          { opacity: 0, transform: 'translateY(-6px) scale(.992)', filter: 'blur(4px)' }
+        ], { duration: 150, easing: 'ease-in', fill: 'forwards' }).finished.then(switchTab);
+      }
     });
   });
 

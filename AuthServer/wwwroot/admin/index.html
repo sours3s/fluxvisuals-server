@@ -14,7 +14,7 @@
 <body>
 <div class="admin-shell">
   <aside class="sidebar">
-    <div class="logo"><span class="mark">F</span><span>FLUXVISUALS<small>Admin panel</small></span></div>
+    <div class="logo"><img class="admin-eye-logo" src="/logo.png?v=eye20261217b" alt="FluxVisuals"><span>FLUXVISUALS<small>Admin panel</small></span></div>
     <nav class="nav">
       <a href="#" class="active" data-tab="dashboard"><i>▦</i> Обзор</a>
       <a href="#" data-tab="users"><i>♙</i> Пользователи</a>
@@ -172,6 +172,14 @@
       document.querySelectorAll('.tab-content').forEach(x => { x.hidden = true; x.style.display = ''; });
       const tab = document.getElementById('tab-' + a.dataset.tab);
       tab.hidden = false;
+      tab.classList.remove('tab-enter');
+      void tab.offsetWidth;
+      tab.classList.add('tab-enter');
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduced) tab.animate([
+        { opacity: 0, transform: 'translateY(9px) scale(.992)', filter: 'blur(5px)' },
+        { opacity: 1, transform: 'none', filter: 'blur(0)' }
+      ], { duration: 280, easing: 'cubic-bezier(.16,.84,.24,1)' });
       document.getElementById('pageTitle').textContent = pageTitles[a.dataset.tab];
     });
   });
