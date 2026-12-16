@@ -1,0 +1,5 @@
+#fv-route-fade { position:fixed; z-index:2147483647; inset:0; width:100vw; height:100vh; background:#05060a; opacity:0; pointer-events:none; visibility:hidden; }
+#fv-route-fade.out { visibility:visible; animation:fvFadeToBlack 280ms cubic-bezier(.4,0,.2,1) forwards; }
+#fv-route-fade.in { visibility:visible; animation:fvFadeFromBlack 420ms cubic-bezier(.16,.84,.24,1) forwards; }
+@keyframes fvFadeToBlack { from { opacity:0 } to { opacity:1 } }
+@keyframes fvFadeFromBlack { from { opacity:1 } to { opacity:0;visibility:hidden } }

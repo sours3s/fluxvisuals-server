@@ -42,8 +42,9 @@ public class AuthController : ControllerBase
         if (await _db.Users.AnyAsync(u => u.Username == req.Username))
             return Conflict(new { error = "Username already exists" });
 
-        // Клиент бесплатный: каждый зарегистрировавшийся сразу получает роль free и доступ к запуску.
-        var user = new User { Username = req.Username, Role = "free", AccessExpiresAt = null };
+        // Публичная регистрация всегда создаёт пользователя с бесплатным доступом.
+        // Админов создаёт админ через админ-панель.
+        var user = new User { Username = req.Username, Role = "free" };
         user.SetPassword(req.Password);
         user.Uid = (await _db.Users.MaxAsync(u => (int?)u.Uid) ?? 0) + 1; // первый зарегистрировавшийся = UID 1
         _db.Users.Add(user);
@@ -58,25 +59,32 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> Login([FromBody] LoginRequest req)
     {
         var user = await _db.Users.FirstOrDefaultAsync(u => u.Username == req.Username);
-        if (user == null || !user.IsActive)
+        if (user == null)
         {
-            await LogAuth(0, "login", req.IpAddress, req.Hwid, false);
-            return Unauthorized(new { error = "Invalid credentials or account disabled" });
+            await LogAuth(0, "unknown_username", req.IpAddress, null, false);
+            return Unauthorized(new { error = "Такого логина не существует", code = "unknown_username" });
+        }
+
+        if (!user.IsActive)
+        {
+            await LogAuth(user.Id, "account_disabled", req.IpAddress, null, false);
+            return Unauthorized(new { error = "Аккаунт отключён администратором", code = "account_disabled" });
         }
 
         if (!user.VerifyPassword(req.Password))
         {
-            await LogAuth(user.Id, "login", req.IpAddress, req.Hwid, false);
-            return Unauthorized(new { error = "Invalid credentials" });
+            await LogAuth(user.Id, "invalid_password", req.IpAddress, null, false);
+            return Unauthorized(new { error = "Неверный пароль", code = "invalid_password" });
         }
 
-        // HWID check/bind
-        if (!string.IsNullOrWhiteSpace(req.Hwid))
+        // Бесплатный аккаунт не привязывается к HWID.
+        // HWID остаётся обязательным только для client/admin.
+        if (user.RequiresHwid && !string.IsNullOrWhiteSpace(req.Hwid))
         {
             if (!user.CheckHwid(req.Hwid))
             {
                 await LogAuth(user.Id, "hwid_mismatch", req.IpAddress, req.Hwid, false);
-                return Unauthorized(new { error = "HWID mismatch. This account is bound to another computer." });
+                return Unauthorized(new { error = "HWID не совпадает с этим аккаунтом", code = "hwid_mismatch" });
             }
 
             if (string.IsNullOrEmpty(user.Hwid))
@@ -90,7 +98,8 @@ public class AuthController : ControllerBase
 
         var token = _jwt.GenerateToken(user);
 
-        await LogAuth(user.Id, "login", req.IpAddress, req.Hwid, true);
+        var loginHwid = user.RequiresHwid ? req.Hwid : null;
+        await LogAuth(user.Id, "login", req.IpAddress, loginHwid, true);
 
         return Ok(new
         {

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head>
+<head><link rel="icon" href="/favicon.ico?v=eye2026" sizes="any">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Админ-панель — FluxVisuals</title>
@@ -432,13 +432,30 @@
     } else showToast('Ошибка перенумерации', 'error');
   }
 
+  function authActionLabel(action) {
+    const a = String(action || '').toLowerCase();
+    const labels = {
+      login: 'Вход выполнен',
+      login_success: 'Вход выполнен',
+      login_unknown_username: 'Такого логина не существует',
+      unknown_username: 'Такого логина не существует',
+      login_account_disabled: 'Аккаунт отключён администратором',
+      account_disabled: 'Аккаунт отключён администратором',
+      login_invalid_password: 'Неверный пароль',
+      invalid_password: 'Неверный пароль',
+      hwid_mismatch: 'HWID не совпадает с этим аккаунтом',
+      logout: 'Выход из аккаунта'
+    };
+    return labels[a] || (a.includes('login') ? 'Ошибка входа' : a);
+  }
+
   async function loadLogs() {
     const res = await api('/admin/logs?limit=100');
     if (!res) return;
     const logs = await res.json();
     document.getElementById('logsContainer').innerHTML = logs.length ? logs.map(l => `
       <div class="log-entry ${l.success ? 'success' : 'fail'}">
-        [${new Date(l.createdAt).toLocaleString()}] ${esc(l.username || 'Unknown')} — ${esc(l.action)} — ${esc(l.ipAddress || '')}${l.hwid ? ' — HWID: ' + esc(l.hwid) : ''} — ${l.success ? 'OK' : 'FAILED'}
+        [${new Date(l.createdAt).toLocaleString()}] ${esc(l.username || 'Unknown')} — ${esc(authActionLabel(l.action))} — ${esc(l.ipAddress || '')}${l.hwid ? ' — HWID: ' + esc(l.hwid) : ''} — ${l.success ? 'УСПЕШНО' : 'ОШИБКА'}
       </div>`).join('') : '<div class="empty">Логов пока нет</div>';
   }
 

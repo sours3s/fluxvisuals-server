@@ -100,6 +100,25 @@ img { max-width: 100%; }
   background: linear-gradient(140deg, #8d7cff, #5e50d8);
   box-shadow: 0 6px 18px rgba(123, 108, 246, .3);
 }
+/* Eye logo replaces the old F monogram everywhere */
+.brand-eye {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  object-fit: contain;
+  object-position: center;
+  background: transparent !important;
+  box-shadow: none !important;
+  -webkit-user-drag: none;
+  image-rendering: auto;
+}
+.brand-mark.brand-eye {
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 0;
+}
 .brand-text { font-size: 15px; font-weight: 800; letter-spacing: .08em; }
 .brand-text span { color: var(--ac-light); }
 .nav-links { display: flex; align-items: center; gap: 26px; margin-left: auto; }

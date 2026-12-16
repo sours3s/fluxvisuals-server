@@ -44,6 +44,9 @@ public class User
 
     public bool IsAdminRole => Role == "admin";
 
+    /// <summary>HWID привязка нужна только платным ролям и администраторам.</summary>
+    public bool RequiresHwid => Role == "client" || Role == "admin";
+
     /// <summary>Есть ли право пользоваться клиентом: free/client/admin, активен и срок не истёк.</summary>
     public bool HasAccess(DateTime now)
     {
@@ -117,9 +120,9 @@ public class AppSettings
 
     public int JwtExpiryHours { get; set; } = 24;
 
-    public string ModDownloadUrl { get; set; } = "";
+    public string ModDownloadUrl { get; set; } = "https://github.com/sours3s/FluxVisuals/releases/download/v1.1.5/fluxvisuals-1.1.5.jar";
 
-    public string LoaderDownloadUrl { get; set; } = "";
+    public string LoaderDownloadUrl { get; set; } = "https://github.com/sours3s/FluxVisuals/releases/download/v1.0.16-loader/FluxVisualsLoader.exe";
 }
 
 public class LaunchTicket

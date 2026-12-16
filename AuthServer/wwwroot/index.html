@@ -2,14 +2,20 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
+<style>html,body{background:#05060a!important}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="/favicon.ico?v=eye20261217" sizes="any">
+<link rel="apple-touch-icon" href="/logo.png?v=eye20261217">
+<meta name="theme-color" content="#05060a">
+<meta name="color-scheme" content="dark">
 <title>FluxVisuals — клиент для Minecraft 1.21.11</title>
 <meta name="description" content="FluxVisuals для Minecraft 1.21.11 на Fabric: ESP, Smooth Camera, Dynamic Lights, Block Outline и другие модули. Всё включается в ClickGUI.">
-<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/style.css?v=3">
+<link rel="stylesheet" href="/css/style.css?v=eye20261217">
+
+<link rel="stylesheet" href="/css/winter.css?v=2026">
 </head>
 <body>
 <div class="site-glow"></div>
@@ -17,7 +23,7 @@
 
 <header class="site-nav">
   <div class="nav-inner">
-    <a class="brand" href="/"><span class="brand-mark">F</span><span class="brand-text">FLUX<span>VISUALS</span></span></a>
+    <a class="brand" href="/"><img class="brand-mark brand-eye" src="/logo.png?v=eye20261217" alt="FluxVisuals"><span class="brand-text">FLUX<span>VISUALS</span></span></a>
     <nav class="nav-links" id="navLinks">
       <a class="nav-link hide-sm" href="#features">Возможности</a>
       <a class="nav-link hide-sm" href="#access">Доступ</a>
@@ -138,7 +144,7 @@
       <div class="faq-list">
         <details class="faq-item"><summary>Можно ли получить бан за клиент?</summary><p>Клиент не отправляет игровые пакеты от твоего имени. Он рисует поверх игры и меняет только клиентскую картинку.</p></details>
         <details class="faq-item"><summary>Сколько стоит доступ?</summary><p>Ничего. Доступ открывается сразу после регистрации.</p></details>
-        <details class="faq-item"><summary>Можно ли играть без аккаунта?</summary><p>Нет. Лоадер проверяет аккаунт и привязывает его к HWID. Для сброса привязки напиши в поддержку.</p></details>
+        <details class="faq-item"><summary>Можно ли играть без аккаунта?</summary><p>Нет. Лоадер проверяет аккаунт перед запуском. Для бесплатных аккаунтов HWID не используется. Привязка к ПК применяется только к платным аккаунтам и администратору.</p></details>
         <details class="faq-item"><summary>Сколько весит клиент?</summary><p>Лоадер около 65 МБ. Мод и библиотеки скачиваются при первом запуске, дальше запуск быстрый.</p></details>
         <details class="faq-item"><summary>Лоадер не пускает после входа</summary><p>Проверь, что входишь тем же логином, что и на сайте. Если доступ не открывается, напиши в поддержку и укажи логин из кабинета.</p></details>
       </div>
@@ -162,7 +168,7 @@
 <footer class="site-footer">
   <div class="foot-grid">
     <div class="foot-brand">
-      <a class="brand" href="/"><span class="brand-mark">F</span><span class="brand-text">FLUX<span>VISUALS</span></span></a>
+      <a class="brand" href="/"><img class="brand-mark brand-eye" src="/logo.png?v=eye20261217" alt="FluxVisuals"><span class="brand-text">FLUX<span>VISUALS</span></span></a>
       <p>Клиент для Minecraft 1.21.11 на Fabric. Не является продуктом Mojang.</p>
     </div>
     <div class="foot-col"><h4>Сайт</h4><a href="#features">Возможности</a><a href="#access">Доступ</a><a href="#support">Поддержка</a></div>
@@ -172,7 +178,14 @@
   <div class="foot-bottom"><span>© 2026 FluxVisuals</span><span>Сделано для игры, а не для рекламы</span></div>
 </footer>
 
+<script src="/js/auth-route-transition.js?v=2026"></script>
+<script src="/js/spa-auth.js?v=2026"></script>
+<script src="/js/auth-route-transition.js?v=2026"></script>
 <script src="/js/site.js?v=4"></script>
+
+
+
+<script src="/js/winter.js?v=2026"></script>
 <script>
   initNav('home');
 

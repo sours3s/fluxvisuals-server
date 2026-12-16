@@ -65,20 +65,20 @@ public sealed class LaunchTicketService
     {
         if (!user.IsActive || !user.HasAccess(DateTime.UtcNow))
             throw new LaunchTicketException("no_access", "Доступ к клиенту отсутствует или истёк.");
-
-        // Автопривязка HWID при первой выдаче тикета — так же, как при логине.
-        // Иначе аккаунты, созданные админом (Hwid пустой), никогда не получат тикет.
-        if (string.IsNullOrWhiteSpace(user.Hwid))
+        if (user.RequiresHwid)
         {
-            if (!string.IsNullOrWhiteSpace(hwid))
+            if (string.IsNullOrWhiteSpace(hwid))
+                throw new LaunchTicketException("hwid_missing", "HWID не передан для привязанного аккаунта.");
+
+            if (string.IsNullOrWhiteSpace(user.Hwid))
             {
                 user.LockHwid(hwid);
                 await _db.SaveChangesAsync();
             }
-        }
-        else if (!string.Equals(user.Hwid, hwid, StringComparison.Ordinal))
-        {
-            throw new LaunchTicketException("hwid_mismatch", "HWID не совпадает с этим аккаунтом.");
+            else if (!string.Equals(user.Hwid, hwid, StringComparison.Ordinal))
+            {
+                throw new LaunchTicketException("hwid_mismatch", "HWID не совпадает с этим аккаунтом.");
+            }
         }
 
         byte[] challengeBytes;
