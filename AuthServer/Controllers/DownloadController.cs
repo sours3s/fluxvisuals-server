@@ -49,9 +49,21 @@ public class DownloadController : ControllerBase
         if (string.IsNullOrWhiteSpace(url))
             return StatusCode(StatusCodes.Status503ServiceUnavailable, new { error = "Файл клиента не настроен" });
 
-        // Редирект на готовый GitHub Release asset избегает загрузку и буферизацию
-        // 70 МБ в памяти Render-сервиса и убирает 500 при ошибке прокси.
-        return Redirect(url);
+        try
+        {
+            var bytes = await GetLoaderBytesAsync(url, ct);
+            Response.Headers["Content-Disposition"] = "attachment; filename=\"FluxVisualsLoader.exe\"";
+            Response.Headers["Cache-Control"] = "private, max-age=600";
+            return File(bytes, "application/octet-stream");
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status502BadGateway, new
+            {
+                error = "Не удалось получить лоадер с GitHub",
+                detail = ex.Message
+            });
+        }
     }
 
     private static async Task<byte[]> GetLoaderBytesAsync(string url, CancellationToken ct)
