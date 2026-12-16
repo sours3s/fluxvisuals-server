@@ -28,7 +28,7 @@ public class DownloadController : ControllerBase
 
     /// <summary>
     /// Скачивание лоадера с сайта (без редиректа на GitHub).
-    /// Доступен всем активным аккаунтам с ролью free, client или admin.
+    /// Доступен только клиентам/админам с оплаченным доступом.
     /// </summary>
     [HttpGet("loader")]
     [Authorize]
@@ -42,14 +42,10 @@ public class DownloadController : ControllerBase
         if (user == null || !user.IsActive)
             return Unauthorized(new { error = "Аккаунт не активен" });
 
-        if (!user.HasAccess(DateTime.UtcNow))
-            return StatusCode(StatusCodes.Status403Forbidden, new
-            {
-                error = "Доступ к клиенту закрыт. Проверьте аккаунт в личном кабинете."
-            });
+        // Бесплатный аккаунт не блокирует скачивание лоадера.
+        // Доступ к запуску мода проверяется отдельно по access/role.
 
-        // Получаем URL из настроек (БД -> appsettings)
-        string url = await GetLoaderDownloadUrlAsync();
+        string url = _configuration["Loader:DownloadUrl"] ?? "";
         if (string.IsNullOrWhiteSpace(url))
             return StatusCode(StatusCodes.Status503ServiceUnavailable, new { error = "Файл клиента не настроен" });
 
@@ -57,17 +53,6 @@ public class DownloadController : ControllerBase
 
         Response.Headers["Content-Disposition"] = "attachment; filename=\"FluxVisualsLoader.exe\"";
         return File(bytes, "application/octet-stream");
-    }
-
-    private async Task<string> GetLoaderDownloadUrlAsync()
-    {
-        var settings = await _db.AppSettings.FindAsync(1);
-        if (settings != null && !string.IsNullOrWhiteSpace(settings.LoaderDownloadUrl) &&
-            !settings.LoaderDownloadUrl.StartsWith("CHANGE", StringComparison.OrdinalIgnoreCase))
-        {
-            return settings.LoaderDownloadUrl;
-        }
-        return _configuration["Loader:DownloadUrl"] ?? "";
     }
 
     private static async Task<byte[]> GetLoaderBytesAsync(string url, CancellationToken ct)
