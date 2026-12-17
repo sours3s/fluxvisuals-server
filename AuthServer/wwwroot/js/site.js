@@ -6,10 +6,12 @@ function getToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
 function saveToken(t) {
   localStorage.setItem(TOKEN_KEY, t);
   localStorage.setItem('authToken', t);
+  document.cookie = 'fv_auth_token=' + encodeURIComponent(t) + '; Path=/; Max-Age=86400; SameSite=Lax; Secure';
 }
 function clearToken() {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem('authToken');
+  document.cookie = 'fv_auth_token=; Path=/; Max-Age=0; SameSite=Lax; Secure';
 }
 
 async function api(path, options = {}) {
