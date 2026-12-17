@@ -30,13 +30,14 @@ public class ModController : ControllerBase
         // Приоритет: URL из админки (БД) → из appsettings (Mod:DownloadUrl) → по адресу запроса.
         string downloadUrl = settings.ModDownloadUrl;
         if (string.IsNullOrWhiteSpace(downloadUrl) ||
-            downloadUrl.StartsWith("CHANGE", StringComparison.OrdinalIgnoreCase))
+            downloadUrl.StartsWith("CHANGE", StringComparison.OrdinalIgnoreCase) ||
+            downloadUrl.Contains("/v1.1.8/", StringComparison.OrdinalIgnoreCase))
         {
             downloadUrl = _configuration["Mod:DownloadUrl"] ?? "";
         }
         if (string.IsNullOrWhiteSpace(downloadUrl))
         {
-            downloadUrl = "https://github.com/sours3s/FluxVisuals/releases/download/v1.1.8/fluxvisuals-1.1.8.jar";
+            downloadUrl = "https://github.com/sours3s/FluxVisuals/releases/download/v1.2.0/fluxvisuals-1.2.0.jar";
         }
 
         // Loader URL
@@ -61,8 +62,8 @@ public class ModController : ControllerBase
         return Ok(new
         {
             downloadUrl,
-            version = "1.1.8", // маркер версии мода: лоадер по нему определяет, что jar нужно перекачать
-            fileName = "fluxvisuals-1.1.8.jar",
+            version = "1.2.0", // маркер версии мода: лоадер по нему определяет, что jar нужно перекачать
+            fileName = "fluxvisuals-1.2.0.jar",
             loaderDownloadUrl = loaderUrl,
             loaderLinuxDownloadUrl = loaderLinuxUrl,
             loaderLinuxVersion = "1.1.9"
