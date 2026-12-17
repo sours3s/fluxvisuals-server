@@ -135,7 +135,7 @@ img { max-width: 100%; }
   padding: 11px 20px;
   border: 1px solid transparent;
   border-radius: var(--r-sm);
-  background: transparent;
+  background: transparent url("/logo.png?v=eye20261217e") center/contain no-repeat;
   color: var(--text);
   font-size: 14px;
   font-weight: 650;

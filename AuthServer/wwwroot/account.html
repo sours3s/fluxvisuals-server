@@ -5,11 +5,11 @@
 <style>html,body{background:#05060a!important}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
-  .brand-mark.brand-eye{display:block!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;padding:0!important;border:0!important;border-radius:8px!important;object-fit:contain!important;object-position:center!important;background:#05060a url('/logo.png?v=eye20261217d') center/contain no-repeat!important;box-shadow:none!important;}
+  .brand-mark.brand-eye{display:block!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;padding:0!important;border:0!important;border-radius:8px!important;object-fit:contain!important;object-position:center!important;background:#05060a url('/logo.png?v=eye20261217e') center/contain no-repeat!important;box-shadow:none!important;}
   .brand-mark.brand-eye::before,.brand-mark.brand-eye::after{content:none!important}
 </style>
-<link rel="icon" href="/favicon.ico?v=eye20261217d" sizes="any">
-<link rel="apple-touch-icon" href="/logo.png?v=eye20261217d">
+<link rel="icon" href="/favicon.ico?v=eye20261217e" sizes="any">
+<link rel="apple-touch-icon" href="/logo.png?v=eye20261217e">
 <meta name="theme-color" content="#05060a">
 <meta name="color-scheme" content="dark">
 <title>Кабинет — FluxVisuals</title>
@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/style.css?v=eye20261217d">
+<link rel="stylesheet" href="/css/style.css?v=eye20261217e">
 <link rel="stylesheet" href="/css/auth.css?v=2026">
 </head>
 <body>
@@ -26,7 +26,7 @@
 
 <div class="app-shell">
   <aside class="side">
-    <a class="brand" href="/"><img class="brand-mark brand-eye" src="/logo.png?v=eye20261217d" alt="FluxVisuals"><span class="brand-text">FLUX<span>VISUALS</span></span></a>
+    <a class="brand" href="/"><span class="brand-mark brand-eye" aria-label="FluxVisuals"></span><span class="brand-text">FLUX<span>VISUALS</span></span></a>
     <div class="side-user">
       <span class="avatar" id="sideAvatar"><img src="/img/user.png?v=3" alt="Аватар пользователя"></span>
       <div><b id="sideName">…</b></div>
@@ -275,27 +275,28 @@
 
   async function downloadLoader() {
     const btn = document.getElementById('dlBtn');
-    btn.disabled = true; btn.textContent = 'Скачивание…';
-    document.getElementById('dlHint').textContent = 'Подготавливаем файл…';
-    try {
-      const res = await api('/download/loader');
-      if (!res.ok) {
-        const err = await res.json().catch(() => null);
-        document.getElementById('dlHint').textContent = err?.error || 'Ошибка скачивания';
-        return;
-      }
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = 'FluxVisualsLoader.exe';
-      document.body.appendChild(a); a.click(); a.remove();
-      URL.revokeObjectURL(url);
-      document.getElementById('dlHint').textContent = 'Готово. Файл скачан.';
-    } catch (e) {
-      document.getElementById('dlHint').textContent = 'Ошибка сети. Попробуй ещё раз.';
-    } finally {
-      btn.disabled = false; btn.textContent = 'Скачать лоадер';
+    btn.disabled = true;
+    btn.textContent = 'Переходим к скачиванию…';
+    document.getElementById('dlHint').textContent = 'Открываем безопасную загрузку лоадера…';
+
+    const token = getToken();
+    if (token) {
+      document.cookie = 'fv_auth_token=' + encodeURIComponent(token) + '; Path=/; Max-Age=86400; SameSite=Lax';
     }
+
+    const a = document.createElement('a');
+    a.href = '/api/download/loader';
+    a.rel = 'noopener';
+    a.download = 'FluxVisualsLoader.exe';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    setTimeout(() => {
+      btn.disabled = false;
+      btn.textContent = 'Скачать лоадер';
+      document.getElementById('dlHint').textContent = 'Скачивание началось. Если браузер заблокировал файл, разреши загрузки на сайте.';
+    }, 650);
   }
 
   document.getElementById('pwForm').addEventListener('submit', async e => {

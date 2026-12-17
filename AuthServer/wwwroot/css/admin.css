@@ -58,7 +58,8 @@ button { cursor: pointer; }
   height: 34px;
   border-radius: 9px;
   object-fit: contain;
-  background: transparent;
+  display: block;
+  background: transparent url("/logo.png?v=eye20261217e") center/contain no-repeat;
   box-shadow: none;
 }
 .logo small { display: block; color: var(--ac-light); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }

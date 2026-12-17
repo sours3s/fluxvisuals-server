@@ -13,17 +13,19 @@ public class DownloadController : ControllerBase
     private readonly AuthDbContext _db;
     private readonly IConfiguration _configuration;
     private readonly IHttpClientFactory _httpFactory;
+    private readonly JwtService _jwt;
 
     // Кэш лоадера в памяти (Render-диск эфемерный, файл не храним на диске).
     private static byte[]? _loaderCache;
     private static DateTime _loaderCacheAt;
     private static readonly object CacheLock = new();
 
-    public DownloadController(AuthDbContext db, IConfiguration configuration, IHttpClientFactory httpFactory)
+    public DownloadController(AuthDbContext db, IConfiguration configuration, IHttpClientFactory httpFactory, JwtService jwt)
     {
         _db = db;
         _configuration = configuration;
         _httpFactory = httpFactory;
+        _jwt = jwt;
     }
 
     /// <summary>
@@ -31,39 +33,38 @@ public class DownloadController : ControllerBase
     /// Доступен только клиентам/админам с оплаченным доступом.
     /// </summary>
     [HttpGet("loader")]
-    [Authorize]
+    [AllowAnonymous]
     public async Task<IActionResult> Loader(CancellationToken ct)
     {
-        var idClaim = User.FindFirst("userId")?.Value;
+        var token = Request.Cookies["fv_auth_token"];
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            var auth = Request.Headers["Authorization"].FirstOrDefault();
+            if (!string.IsNullOrWhiteSpace(auth) && auth.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+                token = auth["Bearer ".Length..].Trim();
+        }
+
+        if (string.IsNullOrWhiteSpace(token))
+            return Unauthorized(new { error = "Для скачивания нужен вход в аккаунт" });
+
+        var principal = _jwt.ValidateToken(token);
+        if (principal == null)
+            return Unauthorized(new { error = "Сессия истекла. Войдите заново" });
+
+        var idClaim = principal.FindFirst("userId")?.Value;
         if (!int.TryParse(idClaim, out var userId))
-            return Unauthorized();
+            return Unauthorized(new { error = "Сессия недействительна" });
 
         var user = await _db.Users.FindAsync(userId);
         if (user == null || !user.IsActive)
             return Unauthorized(new { error = "Аккаунт не активен" });
 
-        // Бесплатный аккаунт не блокирует скачивание лоадера.
-        // Доступ к запуску мода проверяется отдельно по access/role.
-
         string url = _configuration["Loader:DownloadUrl"] ?? "";
         if (string.IsNullOrWhiteSpace(url))
             return StatusCode(StatusCodes.Status503ServiceUnavailable, new { error = "Файл клиента не настроен" });
 
-        try
-        {
-            var bytes = await GetLoaderBytesAsync(url, ct);
-            Response.Headers["Content-Disposition"] = "attachment; filename=\"FluxVisualsLoader.exe\"";
-            Response.Headers["Cache-Control"] = "private, max-age=600";
-            return File(bytes, "application/octet-stream");
-        }
-        catch (Exception ex)
-        {
-            return StatusCode(StatusCodes.Status502BadGateway, new
-            {
-                error = "Не удалось получить лоадер с GitHub",
-                detail = ex.Message
-            });
-        }
+        Response.Headers["Cache-Control"] = "private, no-store";
+        return Redirect(url);
     }
 
     private static async Task<byte[]> GetLoaderBytesAsync(string url, CancellationToken ct)
