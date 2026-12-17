@@ -48,7 +48,14 @@ public class ModController : ControllerBase
         }
         if (string.IsNullOrWhiteSpace(loaderUrl))
         {
-            loaderUrl = "https://github.com/sours3s/FluxVisuals/releases/download/v1.0.16-loader/FluxVisualsLoader.exe";
+            loaderUrl = "https://github.com/sours3s/FluxVisuals/releases/download/v1.1.8/FluxVisualsLoader.exe";
+        }
+
+        // Отдельный asset для Linux: Windows-exe не подходит для автообновления на Unix.
+        string loaderLinuxUrl = _configuration["Loader:LinuxDownloadUrl"] ?? "";
+        if (string.IsNullOrWhiteSpace(loaderLinuxUrl))
+        {
+            loaderLinuxUrl = "https://github.com/sours3s/FluxVisuals/releases/download/v1.1.8/FluxVisualsLoader-Linux.tar.gz";
         }
 
         return Ok(new
@@ -56,7 +63,9 @@ public class ModController : ControllerBase
             downloadUrl,
             version = "1.1.8", // маркер версии мода: лоадер по нему определяет, что jar нужно перекачать
             fileName = "fluxvisuals-1.1.8.jar",
-            loaderDownloadUrl = loaderUrl
+            loaderDownloadUrl = loaderUrl,
+            loaderLinuxDownloadUrl = loaderLinuxUrl,
+            loaderLinuxVersion = "1.1.9"
         });
     }
 
