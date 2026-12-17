@@ -52,7 +52,7 @@ public class ModController : ControllerBase
         }
         if (string.IsNullOrWhiteSpace(loaderUrl))
         {
-            loaderUrl = "https://github.com/sours3s/FluxVisuals/releases/download/v1.1.8/FluxVisualsLoader.exe";
+            loaderUrl = "https://github.com/sours3s/FluxVisuals/releases/download/v1.1.12/FluxVisualsLoader.exe";
         }
 
         // Отдельный asset для Linux: Windows-exe не подходит для автообновления на Unix.
