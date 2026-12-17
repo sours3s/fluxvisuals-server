@@ -1,1 +1,1 @@
-mod=1.2.4 loader=1.1.12 redeploy
+mod=1.2.5 transparent-rpc=yes redeploy-2
