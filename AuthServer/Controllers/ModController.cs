@@ -69,7 +69,7 @@ public class ModController : ControllerBase
             fileName = "fluxvisuals-1.2.2.jar",
             loaderDownloadUrl = loaderUrl,
             loaderLinuxDownloadUrl = loaderLinuxUrl,
-            loaderLinuxVersion = "1.1.10"
+            loaderLinuxVersion = "1.1.12"
         });
     }
 
