@@ -1,5 +1,6 @@
 using AuthServer.Data;
 using AuthServer.Models;
+using AuthServer.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
