@@ -600,7 +600,7 @@ img { max-width: 100%; }
 .top-right span { font-size: 13px; color: var(--muted); }
 .view { padding: 36px; max-width: 1080px; }
 .view[hidden] { display: none; }
-.view.view-enter { animation: accountViewEnter 300ms cubic-bezier(.16,.84,.24,1) both; }
+.view.view-enter { animation: accountViewEnter 360ms cubic-bezier(.16,.84,.24,1) both; }
 @keyframes accountViewEnter {
   from { opacity: 0; transform: translateY(10px) scale(.992); filter: blur(5px); }
   to { opacity: 1; transform: none; filter: blur(0); }
@@ -688,4 +688,23 @@ img { max-width: 100%; }
   .ai-msg-site { max-width: 92%; }
   .download-box { flex-wrap: wrap; }
   .download-box .btn { margin-left: 0; width: 100%; }
+}
+
+/* Мягкие переходы между страницами без чёрного/белого экрана. */
+@view-transition { navigation: auto; }
+::view-transition-old(root) {
+  animation: fvPageOut 180ms cubic-bezier(.4,0,.2,1) both;
+}
+::view-transition-new(root) {
+  animation: fvPageIn 360ms cubic-bezier(.16,.84,.24,1) both;
+}
+@keyframes fvPageOut {
+  to { opacity: 0; transform: translateY(-6px) scale(.994); filter: blur(3px); }
+}
+@keyframes fvPageIn {
+  from { opacity: 0; transform: translateY(10px) scale(.994); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 1ms; }
 }

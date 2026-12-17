@@ -13,7 +13,6 @@
 <meta name="theme-color" content="#05060a">
 <meta name="color-scheme" content="dark">
 <title>Кабинет — FluxVisuals</title>
-<script>if (window === window.top) { sessionStorage.setItem('fv_view', 'account'); location.replace('/'); }</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -183,7 +182,6 @@
   </div>
 </div>
 
-<script src="/js/auth-route-transition.js?v=2026"></script>
 <script src="/js/site.js?v=4"></script>
 
 <script src="/js/auth.js?v=2026"></script>
@@ -205,6 +203,18 @@
 
       const current = document.querySelector('.view:not([hidden])');
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const enterFrames = reduced
+        ? [{ opacity: 0 }, { opacity: 1 }]
+        : [
+            { opacity: 0, transform: 'translateY(10px) scale(.992)', filter: 'blur(5px)' },
+            { opacity: 1, transform: 'none', filter: 'blur(0)' }
+          ];
+      const exitFrames = reduced
+        ? [{ opacity: 1 }, { opacity: 0 }]
+        : [
+            { opacity: 1, transform: 'translateY(0) scale(1)', filter: 'blur(0)' },
+            { opacity: 0, transform: 'translateY(-6px) scale(.992)', filter: 'blur(4px)' }
+          ];
 
       const switchTab = () => {
         document.querySelectorAll('.side-link[data-view]').forEach(x => x.classList.remove('active'));
@@ -215,21 +225,23 @@
         });
         target.hidden = false;
         target.classList.add('view-enter');
-        if (!reduced) target.animate([
-          { opacity: 0, transform: 'translateY(10px) scale(.992)', filter: 'blur(5px)' },
-          { opacity: 1, transform: 'none', filter: 'blur(0)' }
-        ], { duration: 300, easing: 'cubic-bezier(.16,.84,.24,1)' });
+        target.animate(enterFrames, {
+          duration: reduced ? 180 : 360,
+          easing: 'cubic-bezier(.16,.84,.24,1)',
+          fill: 'both'
+        });
         document.getElementById('crumbCurrent').textContent = viewTitles[btn.dataset.view];
         window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
       };
 
-      if (reduced || !current) {
+      if (!current) {
         switchTab();
       } else {
-        current.animate([
-          { opacity: 1, transform: 'translateY(0) scale(1)', filter: 'blur(0)' },
-          { opacity: 0, transform: 'translateY(-6px) scale(.992)', filter: 'blur(4px)' }
-        ], { duration: 150, easing: 'ease-in', fill: 'forwards' }).finished.then(switchTab);
+        current.animate(exitFrames, {
+          duration: reduced ? 120 : 180,
+          easing: 'ease-in',
+          fill: 'forwards'
+        }).finished.then(switchTab);
       }
     });
   });

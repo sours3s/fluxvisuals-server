@@ -69,107 +69,31 @@ function fvPathFor(target) {
 }
 
 function fvCloseView() {
-  document.documentElement.classList.remove('fv-view-open');
-  location.replace('/');
+  location.assign('/');
 }
 
-async function fvOpenView(target) {
+function fvOpenView(target) {
   const path = fvPathFor(target);
   if (!path || typeof path !== 'string' || !path.startsWith('/')) {
-    location.href = path;
+    location.assign(path);
     return;
   }
-
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const current = document.querySelector('body > main') || document.body;
-
-  document.documentElement.style.background = '#05060a';
-  document.body.style.background = '#05060a';
-
-  if (!reduced) {
-    current.animate([
-      { opacity: 1, transform: 'translateY(0) scale(1)', filter: 'blur(0)' },
-      { opacity: 0, transform: 'translateY(-8px) scale(.992)', filter: 'blur(6px)' }
-    ], { duration: 220, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
-  }
-
-  await new Promise(resolve => setTimeout(resolve, reduced ? 0 : 220));
-
-  let html;
-  try {
-    const res = await fetch(path, { headers: { 'X-FV-Route': '1' } });
-    if (!res.ok) throw new Error('Route load failed');
-    html = await res.text();
-  } catch (e) {
-    location.href = path;
-    return;
-  }
-
-  const parsed = new DOMParser().parseFromString(html, 'text/html');
-  const scene = parsed.querySelector('body')?.cloneNode(true);
-  if (!scene) {
-    location.href = path;
-    return;
-  }
-
-  document.documentElement.style.background = '#05060a';
-  document.documentElement.style.visibility = 'hidden';
-  document.body.style.visibility = 'hidden';
-  document.body.replaceWith(scene);
-  document.body.className = scene.className;
-  document.body.style.background = '#05060a';
-  history.replaceState(null, '', '/');
-  window.scrollTo({ top: 0, behavior: 'instant' });
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      document.documentElement.style.visibility = 'visible';
-      document.body.style.visibility = 'visible';
-    });
-  });
-
-  if (!reduced) {
-    document.documentElement.animate([
-      { opacity: 0, transform: 'translateY(12px) scale(.992)', filter: 'blur(7px)' },
-      { opacity: 1, transform: 'translateY(0) scale(1)', filter: 'blur(0)' }
-    ], { duration: 520, easing: 'cubic-bezier(.16,.84,.24,1)' });
-  }
-
-  const scripts = scene.querySelectorAll('script[src]');
-  scripts.forEach(s => {
-    const copy = document.createElement('script');
-    copy.src = s.src;
-    document.body.appendChild(copy);
-  });
+  location.assign(path);
 }
 
 function fvGo(target) {
   if (target === '/' || target === 'home') {
-    if (window.parent && window.parent !== window && typeof window.parent.fvCloseView === 'function') {
-      window.parent.fvCloseView();
-    } else {
-      fvCloseView();
-    }
+    fvCloseView();
     return;
   }
-  const path = fvPathFor(target);
-  if (window.parent && window.parent !== window && typeof window.parent.fvOpenView === 'function') {
-    window.parent.fvOpenView(path);
-    return;
-  }
-  fvOpenView(path);
+  fvOpenView(target);
 }
 
 window.fvGo = fvGo;
 window.fvOpenView = fvOpenView;
 window.fvCloseView = fvCloseView;
 
-// Auth routes use native navigation. A direct browser paint is the most stable anti-flicker route.
-
-const fvPendingView = sessionStorage.getItem('fv_view');
-if (fvPendingView) {
-  sessionStorage.removeItem('fv_view');
-  if (FV_VIEWS[fvPendingView]) fvOpenView(fvPendingView);
-}
+// Auth routes use native navigation with CSS View Transitions (no black overlay, no DOM swapping).
 
 // Шапка сайта: состояние входа
 function initNav(page) {
