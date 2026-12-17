@@ -109,13 +109,13 @@ img { max-width: 100%; }
   border-radius: 8px;
   object-fit: contain;
   object-position: center;
-  background: transparent !important;
+  background: #05060a url("/logo.png?v=nav20261217b") center/contain no-repeat !important;
   box-shadow: none !important;
   -webkit-user-drag: none;
   image-rendering: auto;
 }
 .brand-mark.brand-eye {
-  background: transparent !important;
+  background: #05060a url("/logo.png?v=nav20261217b") center/contain no-repeat !important;
   box-shadow: none !important;
   font-size: 0;
 }
@@ -135,7 +135,7 @@ img { max-width: 100%; }
   padding: 11px 20px;
   border: 1px solid transparent;
   border-radius: var(--r-sm);
-  background: transparent url("/logo.png?v=eye20261217e") center/contain no-repeat;
+  background: transparent url("/logo.png?v=nav20261217b") center/contain no-repeat;
   color: var(--text);
   font-size: 14px;
   font-weight: 650;
