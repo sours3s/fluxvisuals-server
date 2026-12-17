@@ -40,7 +40,7 @@ public class ModController : ControllerBase
         }
         if (string.IsNullOrWhiteSpace(downloadUrl))
         {
-            downloadUrl = "https://github.com/sours3s/FluxVisuals/releases/download/v1.2.3/fluxvisuals-1.2.3.jar";
+            downloadUrl = "https://github.com/sours3s/FluxVisuals/releases/download/v1.2.4/fluxvisuals-1.2.4.jar";
         }
 
         // Loader URL
@@ -65,8 +65,8 @@ public class ModController : ControllerBase
         return Ok(new
         {
             downloadUrl,
-            version = "1.2.3", // маркер версии мода: лоадер по нему определяет, что jar нужно перекачать
-            fileName = "fluxvisuals-1.2.3.jar",
+            version = "1.2.4", // маркер версии мода: лоадер по нему определяет, что jar нужно перекачать
+            fileName = "fluxvisuals-1.2.4.jar",
             loaderDownloadUrl = loaderUrl,
             loaderLinuxDownloadUrl = loaderLinuxUrl,
             loaderLinuxVersion = "1.1.12"
